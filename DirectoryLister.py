@@ -21,20 +21,21 @@ class DirectoryLister:
         return self.recursiveList(self.__startingDirectory, "")
 
     def recursiveList(self, file, indent):
-        try:
+
             if file.is_dir() and not file.is_symlink():
                 print(indent + "- " + file.name)
                 size = 0
                 for child in file.iterdir():
                     print(indent + "+ " + file.name)
-                    size += self.recursiveList(child, indent + "  ")
+                    try:
+                        size += self.recursiveList(child, indent + "  ")
+                    except PermissionError:
+                        print(indent + "- " + file.name + " permission error")
                 return size
             elif file.is_file() and not file.is_symlink():
                 print(indent + file.name + ' ' + str(file.stat().st_size) + " octets")
                 return Path(file).stat().st_size
             return 0
-        except PermissionError:
-            print(indent + "- " + file.name + " permission error")
 
 
 if __name__ == '__main__':
