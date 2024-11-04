@@ -1,0 +1,48 @@
+from pathlib import Path
+# import time
+import asyncio
+
+
+class DirectoryLister:
+    def __init__(self, startingDirectoryPath):
+        """
+        Constructeur
+        paramètre :
+            startingDirectoryPath : chemin du repertoire racine du lister
+        """
+        self.__startingDirectory = Path(startingDirectoryPath)
+
+    def list(self):
+        """
+        Listage récursif du répertoire racine de l'objet courant
+        retour :
+            taille du répertoire exprimée en Mio
+        """
+        return self.recursiveList(self.__startingDirectory, "")
+
+    def recursiveList(self, file, indent):
+        try:
+            if file.is_dir() and not file.is_symlink():
+                print(indent + "- " + file.name)
+                size = 0
+                for child in file.iterdir():
+                    print(indent + "+ " + file.name)
+                    size += self.recursiveList(child, indent + "  ")
+                return size
+            elif file.is_file() and not file.is_symlink():
+                print(indent + file.name + ' ' + str(file.stat().st_size) + " octets")
+                return Path(file).stat().st_size
+            return 0
+        except PermissionError:
+            print(indent + "- " + file.name + " permission error")
+
+
+if __name__ == '__main__':
+    # Initialisation d'un DirectoryLister avec comme chemin la racine de votre répertoire personnel :
+    #lister = DirectoryLister(Path.home())
+    lister = DirectoryLister("/home/bib/nourrit")
+    # Erreur car on a pas les permissions :
+    # PermissionError: [Errno 13] Permission denied: '/home/bib/nourrit/.private'
+
+    # Appel à la méthode list qui affichera le contenu du répertoire ainsi que la place occupée en mémoire :
+    print(str(lister.list() / (1024 * 1024)) + " Mio")
