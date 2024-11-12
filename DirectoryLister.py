@@ -12,15 +12,15 @@ class DirectoryLister:
         """
         self.__startingDirectory = Path(startingDirectoryPath)
 
-    def list(self):
+    def list(self, bar, txt):
         """
         Listage récursif du répertoire racine de l'objet courant
         retour :
             taille du répertoire exprimée en Mio
         """
-        return self.recursiveList(self.__startingDirectory, "")
+        return self.recursiveList(self.__startingDirectory, "", bar, txt)
 
-    def recursiveList(self, file, indent):
+    def recursiveList(self, file, indent, bar, txt):
 
             if file.is_dir() and not file.is_symlink():
                 print(indent + "- " + file.name)
@@ -28,12 +28,14 @@ class DirectoryLister:
                 for child in file.iterdir():
                     print(indent + "+ " + file.name)
                     try:
-                        size += self.recursiveList(child, indent + "  ")
+                        size += self.recursiveList(child, indent + "  ", bar, txt)
                     except PermissionError:
                         print(indent + "- " + file.name + " permission error")
                 return size
             elif file.is_file() and not file.is_symlink():
                 print(indent + file.name + ' ' + str(file.stat().st_size) + " octets")
+                bar.step(file.stat().st_size / (1024*1024))
+
                 return Path(file).stat().st_size
             return 0
 
