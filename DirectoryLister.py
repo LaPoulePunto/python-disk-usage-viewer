@@ -1,4 +1,6 @@
 from pathlib import Path
+import tkinter as tk
+from tkinter import scrolledtext
 # import time
 import asyncio
 
@@ -21,21 +23,21 @@ class DirectoryLister:
         return self.recursiveList(self.__startingDirectory, "", bar, txt)
 
     def recursiveList(self, file, indent, bar, txt):
-
             if file.is_dir() and not file.is_symlink():
                 print(indent + "- " + file.name)
                 size = 0
                 for child in file.iterdir():
                     print(indent + "+ " + file.name)
+                    txt.insert(tk.END, indent + "+ " + file.name + ":\n")
                     try:
-                        size += self.recursiveList(child, indent + "  ", bar, txt)
+                        size += self.recursiveList(child, indent + "    ", bar, txt)
                     except PermissionError:
                         print(indent + "- " + file.name + " permission error")
                 return size
             elif file.is_file() and not file.is_symlink():
                 print(indent + file.name + ' ' + str(file.stat().st_size) + " octets")
                 bar.step(file.stat().st_size / (1024*1024))
-
+                txt.insert(tk.END, indent + file.name + ' ' + str(file.stat().st_size) + " octets\n")
                 return Path(file).stat().st_size
             return 0
 
