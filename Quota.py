@@ -17,7 +17,7 @@ class Quota(tk.Frame):
         root.geometry("800x600")
         # ajoutez ici les différents éléments de l'interface
         self.txt = tk.scrolledtext.ScrolledText(root, width=97, height=30)
-        self.progressBar = ttk.Progressbar(root, mode='indeterminate', maximum=5000)
+        self.progressBar = ttk.Progressbar(root, mode='determinate', maximum=5000)
         self.label = tk.Label(root, text='Espace utilisé : 0Mio / 5000 Mio')
         self.runButton = tk.Button(root, text="Run", command=self.onRun)
 
@@ -28,8 +28,9 @@ class Quota(tk.Frame):
 
     def onRun(self):
         self.runButton.config(state='disabled')
-        self.progressBar.start()
         self.label.config(text='Calcul en cours')
+        self.txt.delete("1.0", tk.END)
+        self.progressBar.step(0)
         lister = DirectoryLister(Path.home())
         future = Quota.executor.submit(lister.list, self.progressBar, self.txt)
 
@@ -41,8 +42,7 @@ class Quota(tk.Frame):
     def stop(self, future: Future):
         size = future.result() / (1024 * 1024)
 
-        self.progressBar.stop()
-        self.progressBar['value'] = future.result() / 5000
+        self.progressBar['value'] = size
 
         self.label.config(text=f"{round(size, 2)} Mo / 5 000 Mo")
 
