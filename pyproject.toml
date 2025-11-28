@@ -1,0 +1,12 @@
+[project]
+name = "quota"
+version = "0.1.0"
+description = "Application de visualisation de quota d'espace disque"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
