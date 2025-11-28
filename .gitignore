@@ -14,7 +14,7 @@ ENV/
 env/
 
 # UV
-uv.lock
+# uv.lock devrait être versionné pour la reproductibilité
 
 # IDE
 .vscode/
